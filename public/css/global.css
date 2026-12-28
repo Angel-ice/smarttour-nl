@@ -1,0 +1,2288 @@
+:root {
+    --bg-color: #0f0f0f;
+    --card-bg: #1a1a1a;
+    --sidebar-bg: #141414;
+    --accent-color: #00d4ff;
+    --text-main: #ffffff;
+    --text-dim: #a0a0a0;
+    --border-color: #2a2a2a;
+}
+
+/* =========================================
+   Reset Global
+========================================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    height: 100vh;
+    overflow: hidden; /* Evita scroll en toda la página, lo manejaremos por zonas */
+}
+
+/* =========================================
+   Layout Principal
+========================================= */
+.dashboard-container {
+    display: flex;
+    height: 100vh;
+}
+
+/* =========================================
+   Sidebar
+========================================= */
+.sidebar {
+    width: 260px;
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    transition: width 0.3s ease; /* Animación suave al colapsar */
+    z-index: 1000;
+}
+
+/* Estado Colapsado */
+.sidebar.collapsed {
+    width: 80px;
+}
+
+.sidebar-logo {
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.sidebar-logo i {
+    color: var(--accent-color);
+    font-size: 1.8rem;
+    min-width: 30px;
+    text-align: center;
+}
+
+.sidebar-logo span {
+    color: var(--accent-color);
+}
+
+/* Ocultar textos cuando se colapsa */
+.sidebar.collapsed .nav-text,
+.sidebar.collapsed .sidebar-logo h2 {
+    display: none;
+}
+
+/* =========================================
+   Navegación y Scrollbar
+========================================= */
+.sidebar-nav {
+    flex-grow: 1; /* Ocupa todo el espacio disponible */
+    overflow-y: auto; /* Hace scroleable solo el menú */
+    padding: 15px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+/* Scrollbar personalizado para Dark Mode */
+.sidebar-nav::-webkit-scrollbar {
+    width: 6px;
+}
+.sidebar-nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+.sidebar-nav::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 10px;
+}
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-dim);
+}
+
+/* Enlaces del menú */
+.sidebar-nav a, .sidebar-footer a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 15px;
+    color: var(--text-dim);
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.sidebar-nav a i, .sidebar-footer a i {
+    font-size: 1.2rem;
+    min-width: 24px;
+    text-align: center;
+}
+
+.sidebar-nav a:hover, .sidebar-footer a:hover {
+    background-color: var(--card-bg);
+    color: var(--text-main);
+}
+
+/* Enlace activo (Ruta actual) */
+.sidebar-nav a.active {
+    background-color: rgba(0, 212, 255, 0.1);
+    color: var(--accent-color);
+    border-left: 4px solid var(--accent-color);
+}
+
+/* Ajuste de iconos cuando está colapsado */
+.sidebar.collapsed .sidebar-nav a,
+.sidebar.collapsed .sidebar-footer a {
+    justify-content: center;
+    padding: 12px 0;
+}
+
+/* =========================================
+   Footer Sidebar (Botón Cerrar Sesión)
+========================================= */
+.sidebar-footer {
+    padding: 15px 10px;
+    border-top: 1px solid var(--border-color);
+}
+
+.logout-btn {
+    color: #ff4d4d !important;
+}
+
+.logout-btn:hover {
+    background-color: rgba(255, 77, 77, 0.1) !important;
+}
+
+/* =========================================
+   Contenido Principal (Header y Mapa)
+========================================= */
+.main-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    width: calc(100% - 260px);
+    transition: width 0.3s ease;
+    
+}
+
+.sidebar.collapsed ~ .main-content {
+    width: calc(100% - 80px);
+}
+
+.top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    background-color: var(--bg-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.toggle-btn {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.toggle-btn:hover {
+    color: var(--accent-color);
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+.btn-principal {
+    background-color: var(--accent-color);
+    color: #000;
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+.btn-principal:hover {
+    background-color: #00b3d7;
+}
+
+.map-container {
+    flex-grow: 1;
+    background-color: var(--card-bg);
+    position: relative;
+    /* Aquí se insertará tu mapa de Leaflet, el cual tomará todo el espacio restante */
+}
+
+
+
+/* =========================================
+   Mapa Principal
+========================================= */
+#map-container {
+    width: 100%;
+    height: 100%; /* Ocupa todo el espacio de .main-content */
+    position: relative;
+    overflow: hidden;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-color); /* Color de fondo mientras carga el mapa */
+}
+
+/* =========================================
+   Overrides de Leaflet (Tema Oscuro)
+========================================= */
+
+/* Fondo de los controles de zoom */
+.leaflet-bar {
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5) !important;
+}
+
+.leaflet-bar a {
+    background-color: var(--card-bg) !important;
+    color: var(--accent-color) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    transition: all 0.2s ease;
+}
+
+.leaflet-bar a:hover {
+    background-color: var(--border-color) !important;
+    color: var(--text-main) !important;
+}
+
+/* Estilo de los Pop-ups (Ventanas de información) */
+.leaflet-popup-content-wrapper {
+    background-color: var(--card-bg) !important;
+    color: var(--text-main) !important;
+    border-radius: 12px !important;
+    padding: 5px;
+    border: 1px solid var(--border-color);
+}
+
+.leaflet-popup-tip {
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--border-color);
+}
+
+.leaflet-popup-content {
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.leaflet-popup-content h3 {
+    color: var(--accent-color);
+    margin-bottom: 5px;
+}
+
+/* Botón de cerrar del pop-up */
+.leaflet-container a.leaflet-popup-close-button {
+    color: var(--text-dim) !important;
+    padding: 8px;
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+    color: var(--accent-color) !important;
+}
+
+/* Atribución (Créditos del mapa abajo a la derecha) */
+.leaflet-control-attribution {
+    background: rgba(0, 0, 0, 0.7) !important;
+    color: var(--text-dim) !important;
+    font-size: 10px !important;
+}
+
+.leaflet-control-attribution a {
+    color: var(--accent-color) !important;
+}
+
+/* =========================================
+   Marcadores del Mapa (Animaciones y diseño)
+========================================= */
+/* Marcador del Usuario (Efecto de pulso Cyan) */
+.user-pulse-marker {
+    background-color: var(--accent-color);
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 0 15px var(--accent-color);
+    animation: pulse-cyan 2s infinite;
+}
+
+@keyframes pulse-cyan {
+    0% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(0, 212, 255, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0); }
+}
+
+/* Marcador Dinámico de Sitios */
+.site-marker {
+    background-color: #ff4757;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.2s ease;
+}
+
+.site-marker:hover {
+    transform: scale(1.15);
+}
+
+.site-marker i {
+    color: white;
+    font-size: 14px;
+}
+
+/* =========================================
+   Contenido del Pop-up (Al hacer clic en sitio)
+========================================= */
+.custom-popup-content {
+    text-align: center;
+    min-width: 200px;
+}
+
+.custom-popup-content h3 {
+    margin: 0 0 5px 0;
+    color: var(--accent-color);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.popup-stars {
+    color: gold;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+}
+
+.popup-stars-empty {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    font-style: italic;
+    margin-bottom: 8px;
+}
+
+.popup-desc {
+    margin: 0 0 12px 0;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+}
+
+.popup-gallery {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+
+.popup-gallery img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    transition: transform 0.2s;
+}
+
+.popup-gallery img:hover {
+    transform: scale(1.1);
+}
+
+.btn-explorar {
+    background: var(--accent-color);
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    color: #000;
+    text-decoration: none;
+    display: block;
+    font-weight: bold;
+    width: 100%;
+    transition: background 0.2s;
+}
+
+.btn-explorar:hover {
+    background: #00b3d7;
+    color: #000;
+}
+
+/* =========================================
+   Tarjeta Flotante de Visita (Cuando llegas)
+========================================= */
+.floating-visit-card {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(26, 26, 26, 0.95);
+    backdrop-filter: blur(5px);
+    border: 1px solid var(--accent-color);
+    padding: 15px 25px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    z-index: 1000; /* Para que quede sobre el mapa */
+    color: var(--text-main);
+    animation: slideUp 0.5s ease-out;
+}
+
+.floating-visit-card strong {
+    color: var(--accent-color);
+    font-size: 1.1rem;
+}
+
+.btn-checkin {
+    background-color: #28a745;
+    color: white;
+    padding: 8px 20px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s;
+}
+
+.btn-checkin:hover {
+    background-color: #218838;
+}
+
+@keyframes slideUp {
+    from { bottom: -50px; opacity: 0; }
+    to { bottom: 30px; opacity: 1; }
+}
+
+/* =========================================
+   Ruta y Tooltips
+========================================= */
+/* Animación para la línea punteada de la ruta */
+.linea-animada {
+    animation: dash-animation 20s linear infinite;
+}
+
+@keyframes dash-animation {
+    to { stroke-dashoffset: -1000; }
+}
+
+.tooltip-ruta {
+    background-color: var(--card-bg);
+    color: var(--accent-color);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+/* =========================================
+   Vista: Detalle del Sitio (.sd-)
+========================================= */
+
+/* Contenedor principal de la vista (para permitir scroll) */
+.sd-container {
+    padding: 25px;
+    height: 100%;
+    overflow-y: auto; /* Permite hacer scroll en esta vista */
+}
+
+/* Scrollbar para el contenedor del detalle */
+.sd-container::-webkit-scrollbar { width: 8px; }
+.sd-container::-webkit-scrollbar-track { background: transparent; }
+.sd-container::-webkit-scrollbar-thumb { background-color: var(--border-color); border-radius: 10px; }
+.sd-container::-webkit-scrollbar-thumb:hover { background-color: var(--text-dim); }
+
+/* GRID LAYOUT: 2 Columnas (Principal 65% / Lateral 35%) */
+.sd-layout-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr; 
+    gap: 25px;
+    max-width: 1400px;
+    margin: 0 auto;
+    align-items: start; /* Importante para que el sticky funcione bien */
+}
+
+.sd-main-column, .sd-sidebar-column {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+/* =========================================
+   Tarjetas / Secciones
+========================================= */
+.sd-header, .sd-section {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.sd-header h1 {
+    color: var(--text-main);
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.sd-badge {
+    background-color: rgba(0, 212, 255, 0.15);
+    color: var(--accent-color);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    display: inline-block;
+    margin-bottom: 15px;
+    border: 1px solid rgba(0, 212, 255, 0.3);
+}
+
+.sd-description {
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin-bottom: 20px;
+    font-size: 1.05rem;
+}
+
+.sd-creator {
+    color: #888;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Títulos de sección */
+.sd-section h3 {
+    color: var(--text-main);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+}
+
+.sd-section h3 i {
+    color: var(--accent-color);
+}
+
+/* =========================================
+   Mapa interno del detalle
+========================================= */
+.sd-address {
+    color: var(--text-dim);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sd-map {
+    height: 300px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    z-index: 1; /* Evita que el mapa flote sobre modales o header */
+}
+
+/* =========================================
+   Grid de Eventos (Sub-grid)
+========================================= */
+.sd-grid-events {
+    display: grid;
+    /* Auto-fit: Crea tantas columnas de mínimo 250px como quepan */
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.sd-event-card {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    padding: 20px;
+    border-radius: 10px;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.sd-event-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-color);
+}
+
+.sd-event-card h4 {
+    color: var(--text-main);
+    margin-bottom: 5px;
+}
+
+.sd-event-date {
+    color: var(--accent-color);
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+}
+
+.sd-event-card p {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* =========================================
+   Barra Lateral (Opiniones)
+========================================= */
+.sd-sticky-sidebar {
+    position: sticky;
+    top: 25px; /* Se queda pegado a 25px del borde superior al scrollear */
+}
+
+.sd-comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-height: 600px; /* Evita que crezca infinito */
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.sd-comments-list::-webkit-scrollbar { width: 5px; }
+.sd-comments-list::-webkit-scrollbar-track { background: transparent; }
+.sd-comments-list::-webkit-scrollbar-thumb { background-color: var(--border-color); border-radius: 5px; }
+
+.sd-comment-card {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.sd-comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.sd-comment-header strong {
+    color: var(--text-main);
+    font-size: 0.95rem;
+}
+
+.sd-comment-date {
+    color: #666;
+    font-size: 0.8rem;
+}
+
+.sd-comment-text {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-top: 10px;
+}
+
+.sd-comment-photo img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-top: 15px;
+    border: 1px solid var(--border-color);
+}
+
+.sd-empty-state {
+    text-align: center;
+    padding: 30px 15px;
+    background-color: var(--bg-color);
+    border: 1px dashed var(--border-color);
+    border-radius: 10px;
+    color: #666;
+    font-style: italic;
+}
+
+/* Botón Primary Genérico */
+.btn-primary {
+    background-color: var(--accent-color);
+    color: #000;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary:hover { background-color: #00b3d7; }
+.btn-primary:active { transform: scale(0.98); }
+
+/* =========================================
+   Modal de Opiniones
+========================================= */
+.sd-modal-overlay {
+    display: none; /* Oculto por defecto */
+    position: fixed;
+    inset: 0; /* Ocupa toda la pantalla */
+    background-color: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px); /* Efecto cristalino en el fondo */
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.sd-modal-overlay.active {
+    display: flex;
+    opacity: 1;
+}
+
+.sd-modal-content {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    padding: 30px;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    transform: translateY(-20px);
+    transition: transform 0.3s ease;
+}
+
+.sd-modal-overlay.active .sd-modal-content {
+    transform: translateY(0);
+}
+
+.sd-close-btn {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    font-size: 1.8rem;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: color 0.2s;
+    line-height: 1;
+}
+
+.sd-close-btn:hover { color: #ff4757; }
+
+.sd-modal-content h2 {
+    color: var(--text-main);
+    margin-bottom: 25px;
+    font-size: 1.5rem;
+}
+
+/* Formulario interno */
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    color: var(--text-main);
+    font-size: 0.95rem;
+}
+
+.input-group label i { color: var(--accent-color); margin-right: 5px; }
+
+.input-group textarea, .input-group input {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.input-group textarea:focus, .input-group input:focus {
+    border-color: var(--accent-color);
+}
+
+/* Estilo para el input file */
+.sd-file-input {
+    padding: 8px !important;
+    font-size: 0.9rem !important;
+    color: var(--text-dim) !important;
+}
+
+.sd-file-input::-webkit-file-upload-button {
+    background-color: var(--border-color);
+    color: var(--text-main);
+    border: none;
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-right: 10px;
+    transition: background 0.2s;
+}
+
+.sd-file-input::-webkit-file-upload-button:hover { background-color: #333; }
+
+/* =========================================
+   Responsividad (Móviles y Tablets)
+========================================= */
+@media (max-width: 992px) {
+    .sd-layout-grid {
+        grid-template-columns: 1fr; /* Pasa a 1 sola columna en pantallas pequeñas */
+    }
+    
+    .sd-sticky-sidebar {
+        position: static; /* Quita el sticky en móviles para que fluya natural */
+    }
+}
+
+
+/* =========================================
+   Vista: Rutas (.ruta-)
+========================================= */
+
+/* Contenedor scroleable */
+.ruta-exploracion-wrapper {
+    padding: 30px;
+    height: 100%;
+    overflow-y: auto;
+}
+
+/* Scrollbar para la vista de rutas */
+.ruta-exploracion-wrapper::-webkit-scrollbar { width: 8px; }
+.ruta-exploracion-wrapper::-webkit-scrollbar-track { background: transparent; }
+.ruta-exploracion-wrapper::-webkit-scrollbar-thumb { background-color: var(--border-color); border-radius: 10px; }
+.ruta-exploracion-wrapper::-webkit-scrollbar-thumb:hover { background-color: var(--text-dim); }
+
+/* =========================================
+   Formulario de Filtros
+========================================= */
+.ruta-filtros-form {
+    display: flex;
+    gap: 15px;
+    background-color: var(--card-bg);
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    max-width: 800px;
+    margin: 0 auto 40px auto; /* Centrado */
+}
+
+.ruta-busqueda-input, .ruta-busqueda-select {
+    flex: 1; /* Toman el mismo espacio */
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.ruta-busqueda-input:focus, .ruta-busqueda-select:focus {
+    border-color: var(--accent-color);
+}
+
+.ruta-busqueda-select {
+    cursor: pointer;
+    /* Ajuste para que la flecha del select se vea bien en tema oscuro */
+    color-scheme: dark; 
+}
+
+.ruta-busqueda-btn {
+    padding: 0 25px; /* Reutiliza el .btn-primary que ya hicimos */
+}
+
+/* =========================================
+   Timeline (Línea de tiempo en Zig-Zag)
+========================================= */
+.ruta-timeline-container {
+    position: relative;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+}
+
+/* La línea central */
+.ruta-timeline-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 4px;
+    background-color: var(--border-color);
+    transform: translateX(-50%);
+    border-radius: 2px;
+}
+
+.ruta-item {
+    position: relative;
+    width: 50%;
+    margin-bottom: 40px;
+}
+
+/* Separación interior para no tocar la línea central */
+.ruta-izquierda {
+    left: 0;
+    padding-right: 40px;
+}
+
+.ruta-derecha {
+    left: 50%;
+    padding-left: 40px;
+}
+
+/* =========================================
+   Puntos de Conexión y Tarjetas
+========================================= */
+.ruta-punto-conexion {
+    position: absolute;
+    top: 20px;
+    width: 40px;
+    height: 40px;
+    background-color: var(--card-bg);
+    border: 3px solid var(--accent-color);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+}
+
+.ruta-punto-conexion i {
+    color: var(--accent-color);
+    font-size: 1rem;
+}
+
+/* Alineación exacta de los puntos sobre la línea central */
+.ruta-izquierda .ruta-punto-conexion { right: -20px; }
+.ruta-derecha .ruta-punto-conexion { left: -20px; }
+
+/* La tarjeta (reutiliza el estilo base de cards) */
+.ruta-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden; /* Para que la imagen respete el borde redondeado */
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.ruta-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent-color);
+}
+
+.ruta-imagen-wrapper {
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+}
+
+.ruta-imagen-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+
+.ruta-card:hover .ruta-imagen-wrapper img {
+    transform: scale(1.05); /* Zoom sutil en la imagen al hacer hover */
+}
+
+.ruta-card-body {
+    padding: 20px;
+    text-align: center;
+}
+
+.ruta-card-body h2 {
+    color: var(--text-main);
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+}
+
+/* =========================================
+   Responsividad (Móviles)
+========================================= */
+@media (max-width: 768px) {
+    .ruta-filtros-form {
+        flex-direction: column; /* Inputs apilados en móvil */
+    }
+
+    /* En móviles, la línea central pasa a estar a la izquierda */
+    .ruta-timeline-container::before {
+        left: 20px;
+    }
+
+    .ruta-item {
+        width: 100%;
+        padding-left: 60px !important; /* Espacio para el punto a la izquierda */
+        padding-right: 0 !important;
+        left: 0 !important;
+    }
+
+    .ruta-punto-conexion {
+        left: 0 !important; /* Todos los puntos a la izquierda */
+        right: auto !important;
+    }
+}
+
+/* =========================================
+   Vista: Eventos y Calendario (.ev-)
+========================================= */
+
+/* Contenedor principal que ocupa toda la pantalla menos el header */
+.ev-container {
+    display: flex;
+    height: 100%; /* Toma la altura del .main-content */
+    overflow: hidden; /* Evitamos el scroll global, scrollearemos internamente */
+}
+
+/* =========================================
+   Barra Lateral (Lista de Eventos)
+========================================= */
+.ev-sidebar {
+    width: 380px; /* Ancho fijo para la barra lateral */
+    min-width: 380px;
+    background-color: var(--card-bg);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    z-index: 10; /* Mantiene la sombra por encima del mapa */
+    box-shadow: 4px 0 15px rgba(0,0,0,0.3);
+}
+
+.ev-sidebar h2 i {
+    color: var(--accent-color);
+    margin-right: 10px;
+}
+
+/* El contenedor de las tarjetas que sí tendrá scroll */
+.ev-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding-right: 5px;
+    margin-top: 15px;
+}
+
+/* Scrollbar para la lista de eventos */
+.ev-list::-webkit-scrollbar { width: 6px; }
+.ev-list::-webkit-scrollbar-track { background: transparent; }
+.ev-list::-webkit-scrollbar-thumb { background-color: var(--border-color); border-radius: 10px; }
+.ev-list::-webkit-scrollbar-thumb:hover { background-color: var(--text-dim); }
+
+/* =========================================
+   Tarjeta de Evento (.ev-card)
+========================================= */
+.ev-card {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    display: flex;
+    padding: 15px;
+    gap: 15px;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s;
+}
+
+/* Estado al pasar el mouse o al estar activo */
+.ev-card:hover, .ev-card.active {
+    border-color: var(--accent-color);
+    background-color: rgba(0, 212, 255, 0.05); /* Un fondo super tenue */
+    transform: translateX(5px); /* Se mueve un poco a la derecha */
+}
+
+/* El bloque de la fecha tipo calendario */
+.ev-card-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--card-bg);
+    border: 1px solid var(--accent-color);
+    border-radius: 10px;
+    min-width: 65px;
+    height: 65px;
+    color: var(--accent-color);
+    box-shadow: inset 0 0 10px rgba(0, 212, 255, 0.1);
+}
+
+.ev-card-date .day {
+    font-size: 1.6rem;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.ev-card-date .month {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+/* Información del evento */
+.ev-card-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    overflow: hidden; /* Para que textos muy largos no rompan el diseño */
+}
+
+.ev-card-info h3 {
+    color: var(--text-main);
+    font-size: 1.05rem;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; /* Pone "..." si el texto es muy largo */
+}
+
+.ev-card-info p {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ev-card-info p i {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+}
+
+.ev-card-info .ev-time {
+    color: var(--accent-color); /* Resaltamos la fecha de fin */
+}
+
+/* =========================================
+   Mapa de la vista de Eventos
+========================================= */
+.ev-map-wrapper {
+    flex-grow: 1; /* Ocupa todo el espacio que sobra de la pantalla */
+    position: relative;
+}
+
+#map-eventos {
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-color); /* Fondo mientras carga Leaflet */
+}
+
+/* =========================================
+   Responsividad (Móviles)
+========================================= */
+@media (max-width: 992px) {
+    .ev-container {
+        flex-direction: column-reverse; /* En móvil, ponemos el mapa arriba y la lista abajo */
+        overflow-y: auto; /* Permitimos scrollear toda la página */
+    }
+
+    .ev-sidebar {
+        width: 100%;
+        min-width: 100%;
+        height: auto;
+        box-shadow: none;
+        border-right: none;
+        border-top: 1px solid var(--border-color);
+        padding-bottom: 40px;
+    }
+
+    .ev-list {
+        overflow-y: visible; /* El scroll lo maneja el contenedor padre */
+    }
+
+    .ev-map-wrapper {
+        min-height: 400px; /* Altura fija para el mapa en móviles */
+        flex-grow: 0;
+    }
+}
+
+
+/* =========================================
+   Vista: Mis Logros (.logros-)
+========================================= */
+
+/* Contenedor principal scroleable */
+.logros-container {
+    padding: 30px;
+    height: 100%;
+    overflow-y: auto;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Scrollbar personalizado */
+.logros-container::-webkit-scrollbar { width: 8px; }
+.logros-container::-webkit-scrollbar-track { background: transparent; }
+.logros-container::-webkit-scrollbar-thumb { background-color: var(--border-color); border-radius: 10px; }
+.logros-container::-webkit-scrollbar-thumb:hover { background-color: var(--text-dim); }
+
+/* =========================================
+   Cabecera y Barra de Progreso
+========================================= */
+.logros-header {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    padding: 30px;
+    text-align: center;
+    margin-bottom: 40px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.logros-header h1 {
+    color: var(--text-main);
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+}
+
+.progreso-texto {
+    color: var(--text-dim);
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+}
+
+.progreso-texto strong {
+    color: var(--accent-color);
+    font-size: 1.2rem;
+}
+
+/* Barra XP (Estilo Gaming) */
+.progress-bar-container {
+    width: 100%;
+    max-width: 600px;
+    height: 12px;
+    background-color: var(--bg-color);
+    border-radius: 20px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background-color: var(--accent-color);
+    border-radius: 20px;
+    /* Efecto neón en la barra */
+    box-shadow: 0 0 10px var(--accent-color);
+    transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1); /* Animación suave al cargar */
+}
+
+/* =========================================
+   Grid de Logros
+========================================= */
+.logros-grid {
+    display: grid;
+    /* Tarjetas responsivas de mínimo 260px */
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 25px;
+}
+
+/* =========================================
+   Tarjetas de Logro (Card base)
+========================================= */
+.logro-card {
+    background-color: var(--card-bg);
+    border-radius: 15px;
+    padding: 25px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.logro-titulo {
+    color: var(--text-main);
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+}
+
+.logro-desc {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    flex-grow: 1; /* Empuja el status hacia abajo si las descripciones varían */
+}
+
+.logro-icon-wrapper {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2rem;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+}
+
+/* =========================================
+   Estado: Bloqueado (Locked)
+========================================= */
+.logro-card.locked {
+    border: 1px dashed var(--border-color);
+    opacity: 0.65; /* Lo hace ver apagado */
+    filter: grayscale(80%); /* Quita un poco el color */
+}
+
+.logro-card.locked:hover {
+    opacity: 0.9;
+    filter: grayscale(0%);
+    transform: translateY(-5px);
+}
+
+.logro-card.locked .logro-icon-wrapper {
+    background-color: var(--bg-color);
+    color: var(--text-dim);
+    border: 2px solid var(--border-color);
+}
+
+/* =========================================
+   Estado: Desbloqueado (Unlocked)
+========================================= */
+.logro-card.unlocked {
+    border: 1px solid var(--accent-color);
+    /* Sombra sutil cyan */
+    box-shadow: 0 4px 15px rgba(0, 212, 255, 0.1);
+}
+
+.logro-card.unlocked:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 212, 255, 0.25);
+}
+
+.logro-card.unlocked .logro-icon-wrapper {
+    /* Aquí usé un tono dorado para que resalte como medalla, 
+       pero combinando con tu diseño oscuro */
+    background-color: rgba(255, 215, 0, 0.15);
+    color: #ffd700; /* Color oro */
+    border: 2px solid #ffd700;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+}
+
+/* =========================================
+   Badges de Status
+========================================= */
+.logro-status {
+    width: 100%;
+    border-top: 1px solid var(--border-color);
+    padding-top: 15px;
+}
+
+.badge-success {
+    display: inline-block;
+    color: #28a745; /* Verde éxito */
+    font-weight: bold;
+    font-size: 0.85rem;
+    background-color: rgba(40, 167, 69, 0.1);
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+.badge-pending {
+    display: inline-block;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    font-style: italic;
+}
+
+
+/* =========================================
+   Vista: Mi Perfil (.profile-)
+========================================= */
+
+.profile-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* Cambiamos center por flex-start para evitar que se corte por arriba */
+    padding: 40px 20px;
+    height: 100%; /* Aseguramos que tome todo el alto disponible */
+    overflow-y: auto;
+}
+
+/* Scrollbar por si la pantalla es muy pequeña */
+.profile-container::-webkit-scrollbar { width: 8px; }
+.profile-container::-webkit-scrollbar-track { background: transparent; }
+.profile-container::-webkit-scrollbar-thumb { background-color: var(--border-color); border-radius: 10px; }
+
+/* La Tarjeta de Perfil */
+.profile-card {
+    margin: auto; /* Esta es la magia: Centra la tarjeta perfectamente sin el bug de Flexbox */
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-top: 5px solid var(--accent-color);
+    border-radius: 15px;
+    padding: 40px;
+    width: 100%;
+    max-width: 450px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    animation: fadeInScale 0.4s ease-out;
+}
+
+@keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.profile-header h1 {
+    color: var(--text-dim);
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 25px;
+}
+
+/* Avatar con efecto de anillo doble */
+.profile-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--card-bg); /* Borde interno del color del fondo */
+    box-shadow: 0 0 0 3px var(--accent-color), 0 10px 20px rgba(0,0,0,0.5); /* Borde externo cyan y sombra */
+    margin-bottom: 20px;
+    transition: transform 0.3s ease;
+}
+
+.profile-avatar:hover {
+    transform: scale(1.05); /* Pequeño resorte al pasar el mouse */
+}
+
+.profile-name {
+    color: var(--text-main);
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+.profile-info {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.profile-info i {
+    color: var(--accent-color);
+    font-size: 1.1rem;
+}
+
+/* Contenedor de Botones */
+.profile-actions {
+    margin-top: 35px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* =========================================
+   Botón Secundario (Outline) - Reutilizable
+========================================= */
+.btn-outline {
+    background-color: transparent;
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 1rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-outline:hover {
+    background-color: var(--accent-color);
+    color: #000;
+    box-shadow: 0 4px 15px rgba(0, 212, 255, 0.2);
+}
+
+.btn-outline:active {
+    transform: scale(0.98);
+}
+
+
+/* =========================================
+   Estadísticas del Usuario (Header)
+========================================= */
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 20px; /* Separación entre los stats y el nombre/avatar */
+}
+
+.user-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-right: 20px;
+    border-right: 1px solid var(--border-color); /* Línea divisoria sutil */
+}
+
+.stat-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    cursor: default;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-badge:hover {
+    transform: translateY(-2px);
+}
+
+/* Insignia de XP (Rayo Cyan) */
+.xp-badge {
+    color: var(--text-main);
+    border-color: rgba(0, 212, 255, 0.3);
+}
+
+.xp-badge i {
+    color: var(--accent-color);
+    text-shadow: 0 0 8px rgba(0, 212, 255, 0.6); /* Resplandor neón */
+}
+
+.xp-badge:hover {
+    box-shadow: 0 4px 10px rgba(0, 212, 255, 0.15);
+}
+
+/* Insignia de Monedas (Dorado) */
+.coin-badge {
+    color: var(--text-main);
+    border-color: rgba(255, 215, 0, 0.3);
+}
+
+.coin-badge i {
+    color: #ffd700;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.6); /* Resplandor dorado */
+}
+
+.coin-badge:hover {
+    box-shadow: 0 4px 10px rgba(255, 215, 0, 0.15);
+}
+
+/* Agrupación del nombre y avatar */
+.user-profile-menu {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* =========================================
+   Responsividad (Móviles)
+========================================= */
+@media (max-width: 768px) {
+    /* Ocultamos el saludo "Hola, Nombre" para ahorrar espacio */
+    .user-profile-menu span {
+        display: none; 
+    }
+    
+    .user-info {
+        gap: 10px;
+    }
+    
+    .user-stats {
+        padding-right: 10px;
+    }
+}
+
+
+/* =========================================
+   Notificaciones Emergentes (Toasts)
+========================================= */
+.alert-success {
+    position: fixed;
+    top: 30px; /* Separación desde arriba */
+    left: 50%;
+    transform: translateX(-50%); /* Para centrarlo horizontalmente con exactitud */
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    padding: 15px 25px;
+    border-radius: 10px;
+    border-left: 5px solid #28a745; /* Línea verde de éxito */
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 9999; /* Asegura que flote sobre mapas, modales y el header */
+    font-size: 1rem;
+    font-weight: 500;
+    
+    /* La magia: Animación de 4 segundos que entra y sale automáticamente */
+    animation: toastInOut 4s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.alert-success i {
+    color: #28a745;
+    font-size: 1.4rem;
+}
+
+/* Animación: Baja desde arriba, se mantiene, y luego vuelve a subir y desaparecer */
+@keyframes toastInOut {
+    0% { 
+        top: -100px; 
+        opacity: 0; 
+    }
+    10% { 
+        top: 30px; 
+        opacity: 1; 
+    }
+    85% { 
+        top: 30px; 
+        opacity: 1; 
+    }
+    100% { 
+        top: -100px; 
+        opacity: 0; 
+        pointer-events: none; /* Evita que estorbe los clics cuando ya no se ve */
+    }
+}
+
+
+/* =========================================
+   Vista: Preferencias (.pref-)
+========================================= */
+
+/* Contenedor principal */
+.pref-wrapper {
+    padding: 30px;
+    margin: 0 auto;
+    height: 100%;
+    overflow-y: auto;
+}
+
+/* Scrollbar */
+.pref-wrapper::-webkit-scrollbar { width: 8px; }
+.pref-wrapper::-webkit-scrollbar-track { background: transparent; }
+.pref-wrapper::-webkit-scrollbar-thumb { background-color: var(--border-color); border-radius: 10px; }
+
+/* Botón de Retroceso */
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 25px;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-back:hover {
+    color: var(--accent-color);
+    transform: translateX(-3px); /* Pequeño movimiento hacia atrás */
+}
+
+/* =========================================
+   Grid de Categorías
+========================================= */
+.categorias-grid {
+    display: grid;
+    /* Tarjetas responsivas que se ajustan solas */
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.categoria-card {
+    position: relative;
+}
+
+/* Ocultar el checkbox real del navegador */
+.cat-checkbox {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+/* El Label actúa como la tarjeta visible */
+.cat-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 25px 15px;
+    background-color: var(--card-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.cat-label i {
+    font-size: 2.2rem;
+    color: var(--text-dim);
+    transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.cat-label span {
+    font-weight: bold;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+}
+
+/* Efecto Hover (Al pasar el mouse) */
+.cat-label:hover {
+    border-color: rgba(0, 212, 255, 0.4);
+    background-color: rgba(0, 212, 255, 0.05);
+    transform: translateY(-3px);
+}
+
+/* =========================================
+   Estado Seleccionado (Checkbox checked)
+========================================= */
+.cat-checkbox:checked + .cat-label {
+    border-color: var(--accent-color);
+    background-color: rgba(0, 212, 255, 0.1);
+    box-shadow: 0 6px 15px rgba(0, 212, 255, 0.15);
+}
+
+.cat-checkbox:checked + .cat-label i {
+    color: var(--accent-color);
+    transform: scale(1.15); /* Crece un poco el icono */
+}
+
+.cat-checkbox:checked + .cat-label span {
+    color: var(--text-main);
+}
+
+
+/* =========================================
+   Vista: Mis Comentarios (.comentario-)
+========================================= */
+.comentarios-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Tarjeta base para elementos de lista */
+.comentario-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between; /* Texto a la izquierda, Botón a la derecha */
+    align-items: flex-start;
+    gap: 20px;
+    transition: border-color 0.2s ease;
+}
+
+.comentario-content {
+    flex: 1; /* Obliga al texto a tomar todo el espacio disponible */
+}
+
+.comentario-content h3 {
+    color: var(--text-main);
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.comentario-content .texto {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.comentario-content .fecha {
+    color: #666;
+    font-size: 0.85rem;
+}
+
+/* =========================================
+   Botón Danger (Eliminar/Cancelar) - GENÉRICO
+========================================= */
+.btn-danger {
+    background-color: transparent;
+    color: #ff4757; /* Rojo para acciones destructivas */
+    border: 1px solid #ff4757;
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-danger:hover {
+    background-color: rgba(255, 71, 87, 0.1);
+    box-shadow: 0 4px 10px rgba(255, 71, 87, 0.2);
+}
+
+.btn-danger:active {
+    transform: scale(0.95);
+}
+
+/* =========================================
+   Responsividad
+========================================= */
+@media (max-width: 600px) {
+    .comentario-card {
+        flex-direction: column; /* Apila el texto arriba y el botón abajo en celulares */
+    }
+    
+    .comentario-actions, .btn-danger {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+
+/* =========================================
+   Formularios Genéricos (.smart-form)
+========================================= */
+
+/* Contenedor para centrar el formulario en la pantalla */
+.smart-form-container {
+    padding: 40px 20px;
+    height: 100%;
+    overflow-y: auto;
+    display: block;
+    justify-content: center;
+    align-items: flex-start; /* Evita que se corte por arriba al scrollear */
+}
+
+.smart-form-container::-webkit-scrollbar { width: 8px; }
+.smart-form-container::-webkit-scrollbar-track { background: transparent; }
+.smart-form-container::-webkit-scrollbar-thumb { background-color: var(--border-color); border-radius: 10px; }
+
+/* La tarjeta del formulario */
+.smart-form {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-top: 4px solid var(--accent-color); /* Acento visual en el borde superior */
+    border-radius: 15px;
+    padding: 40px;
+    width: 100%;
+    display: block;
+    max-width: 600px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    margin: auto; /* Centrado perfecto con flex-start */
+}
+
+.smart-form h1 {
+    color: var(--text-main);
+    font-size: 1.6rem;
+    margin-bottom: 25px;
+    text-align: center;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* =========================================
+   Alertas de Error Globales
+========================================= */
+.alert-danger {
+    background-color: rgba(255, 71, 87, 0.1);
+    border-left: 5px solid #ff4757; /* Línea roja */
+    color: #ff4757;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    font-size: 0.95rem;
+}
+
+.alert-danger ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.alert-danger li {
+    margin-bottom: 5px;
+}
+
+/* =========================================
+   Grupos de Inputs (Global)
+========================================= */
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.input-group label i {
+    color: var(--accent-color);
+}
+
+/* Campos de texto, selects y textareas */
+.input-group input,
+.input-group select,
+.input-group textarea {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    width: 100%;
+    font-family: inherit;
+}
+
+/* Estado Focus (Al escribir adentro) */
+.input-group input:focus,
+.input-group select:focus,
+.input-group textarea:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 8px rgba(0, 212, 255, 0.2); /* Resplandor cyan */
+}
+
+/* Ajuste específico para el botón dentro de los formularios genéricos */
+.smart-form .btn-primary {
+    width: 100%;
+    margin-top: 15px;
+    padding: 14px;
+    font-size: 1.05rem;
+}
+
+
+/* =========================================================================
+   📱 RESPONSIVIDAD MAESTRA (SOLO MÓVILES - MAX 768PX)
+========================================================================= */
+@media (max-width: 768px) {
+    
+    /* --- 1. LAYOUT PRINCIPAL Y SIDEBAR --- */
+    /* La barra lateral flota sobre el contenido en lugar de empujarlo */
+    .sidebar {
+        position: fixed;
+        left: -260px; /* Oculta por defecto fuera de la pantalla */
+        top: 0;
+        height: 100vh;
+        z-index: 10000;
+        box-shadow: 10px 0 20px rgba(0,0,0,0.5);
+        transition: left 0.3s ease;
+    }
+
+    /* Cuando el JS le agregue la clase activa, se desliza hacia adentro */
+    .sidebar.mobile-open {
+        left: 0;
+        width: 260px; /* Forzamos el ancho normal */
+    }
+
+    /* El contenido principal toma todo el ancho */
+    .main-content, 
+    .sidebar.collapsed ~ .main-content {
+        width: 100%;
+    }
+
+    /* --- 2. HEADER Y NAVEGACIÓN --- */
+    .top-header {
+        padding: 10px 15px; /* Menos espacio en el techo */
+    }
+
+    .top-header h1 {
+        font-size: 1.2rem; /* Título más pequeño */
+    }
+
+    .user-info {
+        gap: 10px;
+    }
+
+    /* Ocultamos textos innecesarios en el header para ahorrar espacio */
+    .user-profile-menu span {
+        display: none; 
+    }
+    
+    .avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+    /* --- 3. OPTIMIZACIÓN DE ESPACIOS (PADDINGS) --- */
+    /* Reducimos el "aire" en los contenedores para que el contenido respire */
+    .sd-container, 
+    .pref-wrapper, 
+    .smart-form-container, 
+    .logros-container,
+    .ruta-exploracion-wrapper {
+        padding: 15px;
+    }
+
+    .sd-layout-grid {
+        gap: 15px;
+    }
+
+    /* Las tarjetas internas reducen su acolchado */
+    .sd-header, 
+    .sd-section, 
+    .smart-form, 
+    .logros-header, 
+    .profile-card {
+        padding: 20px 15px;
+    }
+
+    .smart-form h1, 
+    .logros-header h1 {
+        font-size: 1.4rem;
+    }
+
+    /* --- 4. MAPA EMERGENTE Y TARJETAS --- */
+    .floating-visit-card {
+        width: 90%;
+        text-align: center;
+        padding: 15px;
+        bottom: 15px;
+    }
+
+    .btn-explorar, .btn-checkin, .btn-primary {
+        padding: 12px; /* Botones más altos y fáciles de tocar con el dedo */
+    }
+}
+
+/* ==========================================
+   PANEL DE ADMINISTRACIÓN: TABLAS Y CABECERAS
+========================================== */
+
+/* 1. Cabecera (Buscador y Botón Agregar) */
+.admin-header-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 15px;
+    flex-wrap: wrap; /* Permite que baje a la siguiente línea en celulares */
+}
+
+.search-form {
+    display: flex;
+    gap: 10px;
+}
+
+.search-wrapper {
+    position: relative;
+}
+
+.search-wrapper i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #888;
+}
+
+.search-wrapper input {
+    background-color: var(--card-bg, #1e1e2d);
+    border: 1px solid var(--border-color, #333);
+    color: var(--text-main, #fff);
+    padding: 10px 15px 10px 40px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    width: 250px;
+    transition: all 0.3s;
+}
+
+.search-wrapper input:focus {
+    outline: none;
+    border-color: var(--accent-color, #00d4ff);
+    box-shadow: 0 0 8px rgba(0, 212, 255, 0.2);
+}
+
+.btn-success {
+    background-color: #2ed573;
+    color: #111;
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+}
+
+.btn-success:hover {
+    background-color: #27ae60;
+    transform: translateY(-2px);
+}
+
+/* 2. Contenedor de la Tabla */
+.table-container {
+    background-color: var(--card-bg, #151c2c);
+    border-radius: 12px;
+    border: 1px solid var(--border-color, #333);
+    padding: 1px; /* Para mantener el borde exterior limpio */
+    overflow-x: auto; /* Agrega scroll horizontal si la pantalla es muy pequeña */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* 3. Diseño de la Tabla */
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--text-main, #eee);
+    text-align: left;
+}
+
+.admin-table th, 
+.admin-table td {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border-color, #333);
+}
+
+.admin-table th {
+    background-color: rgba(255, 255, 255, 0.03);
+    color: var(--text-dim, #94a3b8);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+}
+
+.admin-table tbody tr {
+    transition: background-color 0.2s;
+}
+
+.admin-table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.05); /* Resalta la fila al pasar el mouse */
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: none; /* Quita la línea de la última fila */
+}
+
+/* 4. Utilidades (Negritas y Centrado) */
+.fw-bold { font-weight: bold; color: var(--accent-color, #00d4ff); }
+.text-center { text-align: center; }
+
+/* 5. Botones de Acción (Editar / Eliminar) */
+.table-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.btn-icon {
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.btn-edit {
+    color: #f1c40f;
+    background-color: rgba(241, 196, 15, 0.1);
+}
+
+.btn-delete {
+    color: #ff4757;
+    background-color: rgba(255, 71, 87, 0.1);
+}
+
+.btn-icon:hover {
+    transform: scale(1.1);
+    filter: brightness(1.2);
+}
+
+/* 6. Estado Vacío (Cuando no hay datos) */
+.empty-state {
+    text-align: center;
+    padding: 50px 20px !important;
+    color: var(--text-dim, #888);
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    color: #444;
+}
+
+/* ==========================================
+   RESPONSIVE (Para celulares)
+========================================== */
+@media screen and (max-width: 600px) {
+    .search-wrapper input {
+        width: 100%; /* El buscador toma todo el ancho */
+    }
+    .search-form {
+        flex: 1;
+    }
+}
+
+
