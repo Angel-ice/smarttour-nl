@@ -32,3 +32,6 @@ php artisan migrate
 npm run build
 php artisan serve
 ```
+## Nota
+
+Las migraciones crean las tablas, pero no incluyen lugares de ejemplo. Hay que registrarlos para verlos en el mapa.
